@@ -1,3 +1,4 @@
+
 const express = require('express');
 const router = express.Router();
 
@@ -11,7 +12,7 @@ router.get('/', (req, res) => {
 
 // Handle order submission
 router.post('/', (req, res) => {
-  const { rasa, toping } = req.body;
+  const { rasa, toping, quantity } = req.body;
 
   // Validation: Check if at least one flavor or topping is selected
   if (!rasa && !toping) {
@@ -20,22 +21,28 @@ router.post('/', (req, res) => {
     });
   }
 
-  const jumlah = 1; // Assuming quantity is 1 for now
+  // Read the quantity from the form, default to 1 if not provided
+  const jumlah = parseInt(quantity) || 1;
 
   let jumlahToping = 0;
   if (toping) {
-    jumlahToping = Array.isArray(toping) ? toping.length : 1;
+    // Ensure toping is always an array
+    const topingArray = Array.isArray(toping) ? toping : [toping];
+    jumlahToping = topingArray.length;
   }
-
+  
+  // Calculate total price based on quantity and toppings
   const totalHarga = (jumlah * HARGA_DASAR_DONAT) + (jumlah * jumlahToping * HARGA_PER_TOPING);
 
   // Construct the order summary message
   let pesanan = `Pesanan Anda diterima! ${jumlah} donat`;
   if (rasa) {
-    pesanan += ` dengan rasa ${Array.isArray(rasa) ? rasa.join(', ') : rasa}`;
+    const rasaArray = Array.isArray(rasa) ? rasa : [rasa];
+    pesanan += ` dengan rasa ${rasaArray.join(', ')}`;
   }
   if (toping) {
-    pesanan += ` dan toping ${Array.isArray(toping) ? toping.join(', ') : toping}`;
+    const topingArray = Array.isArray(toping) ? toping : [toping];
+    pesanan += ` dan toping ${topingArray.join(', ')}`;
   }
   pesanan += '.';
 
